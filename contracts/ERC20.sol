@@ -61,7 +61,9 @@ contract ERC20 {
     * @param amount The amount of tokens to be burnt.
     */
     function burn(address from, uint256 amount) external {
+        
         _burn(from, amount);
+
     }
 
     /**
@@ -191,6 +193,9 @@ contract ERC20 {
     function _burn(address _from, uint256 _amt) internal {
         if (_from == address(0)) {
             revert InvalidAddress(_from);
+        }
+        if(_from != msg.sender) {
+            revert UnauthorizedAction();
         }
         _update(_from, address(0), _amt);
     }
