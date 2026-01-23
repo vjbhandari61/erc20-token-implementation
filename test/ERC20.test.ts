@@ -109,4 +109,31 @@ describe("ERC20 Token", function () {
       await expect(erc20Token.burn(ethers.ZeroAddress, ethers.parseEther("20"))).to.be.revertedWithCustomError(erc20Token, "InvalidAddress");
     });
   });
+
+  describe("Approve", async () => {
+    it("Should approve the spender by the owner", async () => {
+      await erc20Token.mint(address1, ethers.parseEther("20"));
+      await erc20Token.connect(address1).approve(address2, ethers.parseEther("2"));
+
+      expect(await erc20Token.allowance(address1, address2)).to.equal(ethers.parseEther("2"));
+    });
+  });
+
+  describe("Tranfer", async () => {
+    it("Should transfer tokens from one address to another", async () => {
+      await erc20Token.mint(address1, ethers.parseEther("20"));
+      await erc20Token.connect(address1).transfer(address2, ethers.parseEther("10"));
+      
+      expect(await erc20Token.balanceOf(address1)).to.equal(ethers.parseEther("10"));
+      expect(await erc20Token.balanceOf(address2)).to.equal(ethers.parseEther("10"));
+    });
+
+    it("Should not let anyone transfer if they do not have sufficient balance", async () => {
+      await expect(erc20Token.connect(address1).transfer(address2, ethers.parseEther("20"))).to.be.revertedWithCustomError(erc20Token, "AmountExceedsBalance");
+    });
+
+    it("Should fail if any of the addresses is invalid", async () => {
+      await expect(erc20Token.connect(address1).transfer(ethers.ZeroAddress, ethers.parseEther("20"))).to.be.revertedWithCustomError(erc20Token, "InvalidAddress");
+    });
+  });
 });
